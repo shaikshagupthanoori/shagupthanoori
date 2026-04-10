@@ -1,0 +1,44 @@
+<?php
+// Database configuration
+define('DB_HOST', 'localhost');
+define('DB_USER', 'root');
+define('DB_PASS', '');
+define('DB_NAME', 'smart_waste_db');
+
+// Create connection
+$conn = mysqli_connect(DB_HOST, DB_USER, DB_PASS, DB_NAME);
+
+// Check connection
+if (!$conn) {
+    die("Connection failed: " . mysqli_connect_error());
+}
+
+// Set charset to UTF-8
+mysqli_set_charset($conn, "utf8mb4");
+
+// Start session if not started
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+// Function to check if user is logged in
+function isLoggedIn() {
+    return isset($_SESSION['user_id']);
+}
+
+// Function to redirect if not logged in
+function requireLogin() {
+    if (!isLoggedIn()) {
+        header('Location: login.php');
+        exit();
+    }
+}
+
+// Function to get user data
+function getUserData($user_id) {
+    global $conn;
+    $query = "SELECT * FROM users WHERE id = $user_id";
+    $result = mysqli_query($conn, $query);
+    return mysqli_fetch_assoc($result);
+}
+?>
